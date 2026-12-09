@@ -258,6 +258,7 @@ class TestNormalizeAgent(unittest.TestCase):
             "copilot\u200b",
             "\u00a0copilot",
             "c\u043epilot",
+            "copilot-sd\u212a",
             "copilot\ufeff",
             ".",
             "..",
@@ -292,12 +293,18 @@ class TestDetectAgent(unittest.TestCase):
             "COPILOT_AGENT_SESSION_ID": "copilot",
             "ANTIGRAVITY_AGENT": "antigravity-cli",
             "OPENCODE": "opencode",
-            "OPENCODE_CLIENT": "opencode",
             "CURSOR_AGENT": "cursor",
         }
         for var, expected in cases.items():
             with self.subTest(var=var):
                 self.assertEqual(_detect_agent({var: "1"}), expected)
+
+    def test_opencode_client_alone_is_not_an_agent(self):
+        self.assertIsNone(_detect_agent({"OPENCODE_CLIENT": "vscode"}))
+        self.assertEqual(
+            _detect_agent({"OPENCODE_CLIENT": "vscode", "CURSOR_AGENT": "1"}),
+            "cursor",
+        )
 
     def test_empty_marker_is_ignored(self):
         self.assertIsNone(_detect_agent({"CLAUDECODE": ""}))
@@ -342,6 +349,7 @@ class TestDetectAgent(unittest.TestCase):
     def test_ai_agent_unsafe_value_falls_back_to_markers(self):
         self.assertEqual(_detect_agent({"AI_AGENT": "my agent@2", "GEMINI_CLI": "1"}), "gemini-cli")
         self.assertEqual(_detect_agent({"AI_AGENT": "copilot\r\nEvil: 1", "CLAUDECODE": "1"}), "claude-code")
+        self.assertEqual(_detect_agent({"AI_AGENT": "copilot-sd\u212a", "CODEX_THREAD_ID": "t"}), "codex")
         self.assertIsNone(_detect_agent({"AI_AGENT": "x" * 41}))
 
     def test_amp_wins_over_claudecode(self):
@@ -379,7 +387,7 @@ class TestFillUnknownAgent(unittest.TestCase):
         self.assertEqual(_fill_unknown_agent(ctx, {"CLAUDECODE": "1"}), ctx)
 
     def test_similar_values_are_not_touched(self):
-        for ctx in ("app=x/1.0;agent=unknown-tool", "app=x/1.0;skill=unknown"):
+        for ctx in ("app=x/1.0;agent=unknown-tool", "app=x/1.0;skill=unknown", "app=x/1.0;agent=un\u212anown"):
             with self.subTest(ctx=ctx):
                 self.assertEqual(_fill_unknown_agent(ctx, {"CLAUDECODE": "1"}), ctx)
 

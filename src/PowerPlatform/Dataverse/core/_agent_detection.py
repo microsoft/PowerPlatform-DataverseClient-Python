@@ -101,31 +101,37 @@ _AGENT_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 # Environment marker variables -> canonical agent slug, checked in precedence order.
 # CURSOR_TRACE_ID is deliberately omitted: it is present in every Cursor
 # terminal, including commands a person runs by hand.
+# OPENCODE_CLIENT is deliberately omitted: it names the client launching
+# OpenCode (e.g. "vscode"), not an active OpenCode agent.
 _ENV_AGENT_MARKERS: tuple[tuple[tuple[str, ...], str], ...] = (
     (("CODEX_THREAD_ID", "CODEX_SANDBOX", "CODEX_CI"), "codex"),
     (("GEMINI_CLI",), "gemini-cli"),
     (("COPILOT_CLI", "COPILOT_AGENT_SESSION_ID"), "copilot"),
     (("ANTIGRAVITY_AGENT",), "antigravity-cli"),
     (("CLAUDECODE", "CLAUDE_CODE", "CLAUDE_CODE_ENTRYPOINT"), "claude-code"),
-    (("OPENCODE", "OPENCODE_CLIENT"), "opencode"),
+    (("OPENCODE",), "opencode"),
     (("CURSOR_AGENT",), "cursor"),
 )
 
-_UNKNOWN_AGENT_RE = re.compile(r"(^|;)agent=(?i:unknown)(?=/|;|$)")
+_UNKNOWN_AGENT_RE = re.compile(r"(^|;)agent=(?i:unknown)(?=/|;|$)", re.ASCII)
 
 
 def _strip_bom_and_quotes(raw: str) -> str | None:
     """Strip leading UTF-8 BOM, outer ASCII spaces, and one matched quote pair.
 
-    Returns ``None`` if ``raw`` is empty, oversized, or contains ASCII/C1 control
-    characters (including CR, LF, NUL, and TAB).
+    Returns ``None`` if ``raw`` is empty, oversized, contains ASCII/C1 control
+    characters (including CR, LF, NUL, and TAB), or contains non-ASCII characters
+    after stripping leading BOM (checked before ``.lower()`` so characters such
+    as Kelvin sign ``\\u212a`` cannot fold into ASCII).
     """
     if not raw or len(raw) > _MAX_RAW_LENGTH or _CONTROL_CHAR_RE.search(raw):
         return None
     cleaned = raw.lstrip(" \ufeff").rstrip(" ")
     if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ('"', "'"):
         cleaned = cleaned[1:-1].lstrip(" \ufeff").rstrip(" ")
-    return cleaned.lower() or None
+    if not cleaned or not cleaned.isascii():
+        return None
+    return cleaned.lower()
 
 
 def _normalize_agent(raw: str) -> str | None:
