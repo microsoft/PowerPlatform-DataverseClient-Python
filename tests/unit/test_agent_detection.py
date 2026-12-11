@@ -188,6 +188,9 @@ class TestNormalizeAgent(unittest.TestCase):
         # wrongly bucketed into an existing coding agent.
         passthrough = [
             "copilot-studio",
+            "copilot-studio-agent",
+            "copilot_studio_agent",
+            "copilot-m365-agent",
             "copilotkit",
             "copiloting",
             "m365-copilot",
@@ -199,6 +202,7 @@ class TestNormalizeAgent(unittest.TestCase):
             "codexer",
             "my-codex",
             "cursor-db",
+            "cursor-db-agent",
             "cursors",
             "cursory",
             "my-cursor",

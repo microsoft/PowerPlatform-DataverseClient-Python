@@ -80,18 +80,15 @@ _DISPLAY_NAME_ALIASES: dict[str, str] = {
 _AGENT_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (
         re.compile(
-            r"^(?:github[-_]?copilot(?:$|[-_.].*|(?:cli|sdk|app|agent|vscode|vs|cloud|chat|ide)(?:$|[-_.].*))"
-            r"|copilot(?:$|[-_.]?(?:cli|sdk|app|agent|vscode|vs|cloud|chat|ide)(?:$|[-_.].*)"
-            r"|[-_.][0-9].*|[-_.].*[-_.]agent))$"
+            r"^(?:github[-_]?copilot(?:$|[-_.].*|(?:cli|sdk|app|agent|vscode|vs|cloud|chat|ide|desktop)(?:$|[-_.].*))"
+            r"|copilot(?:$|[-_.]?(?:cli|sdk|app|agent|vscode|vs|cloud|chat|ide|desktop)(?:$|[-_.].*)"
+            r"|[-_.][0-9].*))$"
         ),
         "copilot",
     ),
     (re.compile(r"^claude(?:code)?(?:$|[-_.].*)$"), "claude-code"),
     (re.compile(r"^(?:openai[-_]?)?codex(?:$|[-_.].*|(?:cli|code|app|agent)(?:$|[-_.].*))$"), "codex"),
-    (
-        re.compile(r"^cursor(?:$|[-_.]?(?:cli|agent|ide|app)(?:$|[-_.].*)|[-_.][0-9].*|[-_.].*[-_.]agent)$"),
-        "cursor",
-    ),
+    (re.compile(r"^cursor(?:$|[-_.]?(?:cli|agent|ide|app|editor)(?:$|[-_.].*)|[-_.][0-9].*)$"), "cursor"),
     (re.compile(r"^(?:google[-_]?)?gemini(?:$|[-_.].*|(?:cli|code|agent|app)(?:$|[-_.].*))$"), "gemini-cli"),
     (re.compile(r"^antigravity(?:$|[-_.].*|(?:cli|agent|ide|app)(?:$|[-_.].*))$"), "antigravity-cli"),
     (re.compile(r"^jetbrains(?:$|[-_.].*|(?:ai|cli|agent|ide|junie)(?:$|[-_.].*))$"), "jetbrains"),
