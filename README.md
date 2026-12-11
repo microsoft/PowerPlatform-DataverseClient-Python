@@ -10,9 +10,29 @@ The Dataverse SDK for Python lets Python developers access, manage, and manipula
 
 ## Table of contents
 
+- [Install](#install)
 - [Learn to use](#learn-to-use)
 - [Sample code](#sample-code)
 - [Contribute](#contribute)
+
+## Install
+
+Review the prerequisites, then install the Dataverse SDK for Python using pip.
+
+### Prerequisites
+
+- Python 3.10 or later
+- A Microsoft Dataverse environment with appropriate permissions
+- OAuth authentication configured for your application
+
+### Install
+
+```bash
+pip install PowerPlatform-Dataverse-Client
+```
+
+The `pandas` library is installed automatically and powers the `client.dataframe` namespace. The async client requires an optional extra: `pip install "PowerPlatform-Dataverse-Client[async]"`.
+
 
 ## Learn to use
 
