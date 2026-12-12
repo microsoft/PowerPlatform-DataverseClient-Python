@@ -1908,6 +1908,25 @@ class TestAsyncOperationContextUserAgent:
         headers = await client._headers()
         assert headers["User-Agent"] == f"{_USER_AGENT} (app=dataverse-skills/1.17.0;agent=claude-code)"
 
+    async def test_unknown_agent_normalizes_ai_agent_variants(self):
+        from PowerPlatform.Dataverse.aio.data._async_odata import _USER_AGENT
+        from PowerPlatform.Dataverse.core.config import DataverseConfig, OperationContext
+
+        ctx_str = "app=dataverse-skills/1.20.0;skill=dv-query;agent=unknown"
+        config = DataverseConfig(operation_context=OperationContext(user_agent_context=ctx_str))
+        auth = MagicMock()
+        auth._acquire_token = AsyncMock(return_value=MagicMock(access_token="test-token"))
+        for raw, expected in (
+            ("github_copilot_app_agent", "copilot"),
+            ("claude-code_2-1-334_agent", "claude-code"),
+        ):
+            with patch.dict("os.environ", {"AI_AGENT": raw}, clear=True):
+                client = _AsyncODataClient(auth, "https://example.crm.dynamics.com", config=config)
+            headers = await client._headers()
+            assert (
+                headers["User-Agent"] == f"{_USER_AGENT} (app=dataverse-skills/1.20.0;skill=dv-query;agent={expected})"
+            )
+
     async def test_no_context_unchanged_inside_an_agent(self):
         from PowerPlatform.Dataverse.aio.data._async_odata import _USER_AGENT
 
